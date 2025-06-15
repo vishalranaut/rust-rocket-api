@@ -63,7 +63,7 @@ Make sure you have the following installed:
 Clone the repository:
 
 ```bash
-git clone https://github.com/your-username/rust-rocket-api.git
+git clone https://github.com/vishalranaut/rust-rocket-api.git
 cd rust-rocket-api
 ```
 
