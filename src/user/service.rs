@@ -27,10 +27,10 @@ impl UserServiceTrait for UserService {
     async fn create(&self, new_user: CreateUserRequest) -> Result<String, CustomError> {
         let mut missing_properties: Vec<&str> = vec![];
 
-        if new_user.name.is_empty() {
+        if new_user.name.trim().is_empty() {
             missing_properties.push("name");
         }
-        if new_user.email.is_empty() {
+        if new_user.email.trim().is_empty() {
             missing_properties.push("email");
         }
         if new_user.plain_password.is_empty() {
@@ -106,6 +106,20 @@ mod unit_tests {
         assert_eq!(
             result.unwrap_err(),
             CustomError::MissingFields("email".to_string())
+        );
+    }
+
+    #[tokio::test]
+    async fn reject_blank_contact_fields_before_writing() {
+        let service = UserService::new(Box::new(MockUserDbTrait::new()));
+        let request = CreateUserRequest {
+            name: "  ".into(),
+            email: "\t".into(),
+            plain_password: "test".into(),
+        };
+        assert_eq!(
+            service.create(request).await.unwrap_err(),
+            CustomError::MissingFields("name, email".into())
         );
     }
 }
